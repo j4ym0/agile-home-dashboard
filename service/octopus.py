@@ -221,7 +221,7 @@ class Octopus:
     def getConsumptionData(self, meter_MPAN: str, meter_serial: str, intervalStart: str = '', intervalEnd: str = '') -> dict:
 
         # Declare our data var
-        consumptionData = {};
+        consumption_data = {};
 
         # Default if blank
         if intervalStart == '':
@@ -256,7 +256,7 @@ class Octopus:
 
         # Revers the array so it goes from oldest to newest
         for item in consumption_data['results']:
-            if tools.parse_datetime(tools.parse_datetime(item['interval_start']), Config.get('app.timezone', 'UTC')) < intervalEnd:
+            if tools.parse_datetime(tools.parse_datetime(item['interval_start']), Config.get('app.timezone', 'UTC')) < tools.parse_datetime(intervalEnd, Config.get('app.timezone', 'UTC')):
                 results.append({
                     'consumption': item['consumption'],
                     'valid_from': tools.parse_datetime(tools.parse_datetime(item['interval_start']), Config.get('app.timezone', 'UTC')).isoformat(),

@@ -29,8 +29,10 @@ def parse_datetime(date_string: str, default_timezone: str = "UTC" ) -> datetime
     ]
 
     if isinstance(date_string, datetime):
-        return date_string
-    
+        if date_string.tzinfo is None:
+            return date_string.replace(tzinfo=ZoneInfo(default_timezone))
+        return date_string    
+        
     date_string = date_string.strip()
 
     # Check if it already has timezone info
