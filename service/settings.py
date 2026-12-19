@@ -135,11 +135,12 @@ class Settings(metaclass=SettingsMeta):
         
         try:
             instance._settings[key] = value
+            key_value = value if isinstance(value, str) else json.dumps(value)
             # Store as JSON to handle different types
             with DBHandler() as _db:
                 _db.upsert("settings", {
                     "setting_key": key,
-                    "setting_value": json.dumps(value)
+                    "setting_value": key_value
                 })
             return True
         except Exception as e:
