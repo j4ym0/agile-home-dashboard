@@ -1,8 +1,8 @@
 RewriteEngine on
 
 # Send api traffic to api.php
-RewriteCond %{REQUEST_URI} ^/api/
-RewriteRule ^api/(.*)$ api.php?endpoint=$1 [L,QSA]
+#RewriteCond %{REQUEST_URI} ^/api/
+#RewriteRule ^api/(.*)$ api.php?endpoint=$1 [L,QSA]
 
 # If the requested file or directory exists, serve it directly
 RewriteCond %{REQUEST_FILENAME} -f [OR]
