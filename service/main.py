@@ -1,4 +1,5 @@
 import schedule
+import threading 
 import time
 import logging
 import os
@@ -29,6 +30,9 @@ logger = logging.getLogger(__name__)
 config = Config.get_instance()
 _db = DBHandler()
 
+
+
+
 class ScheduledService:
     def __init__(self, timezone: str = 'UTC'):
         """
@@ -47,8 +51,20 @@ class ScheduledService:
         """
         current_time = datetime.now(self.timezone).strftime("%Y-%m-%d %H:%M:%S")
         logger.info(f"[MINUTE TASK] Executed at: {current_time}")
-                
+
+        # refreash settings
+        Settings.reload()
+        
         try:
+            if str(Settings.get('fetch_all_data', -1)) == "-1":
+                octopus = Octopus(_db)
+                t = threading.Thread(
+                    target=octopus.fetchAllConsumptionData,
+                    args=(Settings.electricity_meter_MPAN, Settings.electricity_meter_serial),
+                    name="fetch-all-data",
+                    daemon=True,
+                )
+                t.start()
 
             pass
             
@@ -140,8 +156,8 @@ class ScheduledService:
     def setup_schedules(self):
 
         # for smart device in future
-        #schedule.every(1).minutes.do(self.task_every_minute)
-        #logger.info("Scheduled: Every minute task")
+        schedule.every(1).minutes.do(self.task_every_minute)
+        logger.info("Scheduled: Every minute task")
 
         schedule.every(30).minutes.do(self.task_every_30_minutes)
         logger.info("Scheduled: 30 minutes task")

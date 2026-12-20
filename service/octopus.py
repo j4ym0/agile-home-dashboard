@@ -10,6 +10,9 @@ from config import Config
 from settings import Settings
 from db_handler import DBHandler
 import tools
+import logging
+
+logger = logging.getLogger(__name__)
 
 class Octopus:
     restAPI = 'https://api.octopus.energy/v1'
@@ -363,3 +366,42 @@ class Octopus:
         
         data = self.queryGraphQL(query);
         return data['data']['smartMeterTelemetry'];
+
+    def fetchAllConsumptionData(self, meter_MPAN: str, meter_serial: str):
+        
+        # skip if not requested
+        if str(Settings.get('fetch_all_data', -1)) != "-1":
+            print(Settings.get('fetch_all_data'), flush=True)
+            logging.debug(f"Skipping Fetch All Data")
+            return
+
+        logging.info(f"Fetching All Data from Octopus")
+
+        # set the status in the DB
+        Settings.set('fetch_all_data', '1')
+        Settings.set('fetch_all_data_status', '')
+        
+        i = 0
+        while True:
+            # Set the times to get the data from 
+            intervalStart = f"{(datetime.now() - timedelta(days=(i+2))).strftime("%Y-%m-%d")} 00:00:00"
+            intervalEnd = f"{(datetime.now() - timedelta(days=(i))).strftime("%Y-%m-%d")} 23:59:59"
+
+            # update the database with the location
+            Settings.set('fetch_all_data_status', intervalStart)
+            
+            logging.debug(f"Fetching data between {intervalStart} and {intervalEnd}")
+
+            consumption_data = self.getConsumptionData(meter_MPAN, meter_serial, intervalStart, intervalEnd)
+            tariff_data = self.getTariffData(Settings.electricity_product_code, Settings.electricity_tariff_code, intervalStart, intervalEnd)
+            standard_data = self.getStandardTariff(Settings.electricity_tariff_code, intervalStart)
+
+            if len(consumption_data['electricity']) == 0:
+                break
+            i += 1
+
+        # Reset the status in the DB
+        Settings.Set('fetch_all_data', '0')
+        Settings.set('fetch_all_data_status', '')
+
+
