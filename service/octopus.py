@@ -401,7 +401,7 @@ class Octopus:
             i += 1
 
         # Reset the status in the DB
-        Settings.Set('fetch_all_data', '0')
+        Settings.set('fetch_all_data', '0')
         Settings.set('fetch_all_data_status', '')
 
 
