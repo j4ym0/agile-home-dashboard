@@ -154,6 +154,10 @@ class ScheduledService:
 #        # Your logic here
         
     def setup_schedules(self):
+        # First reset the settings that may have cause proccesses to run
+        # Reset frtch all data from ocopus
+        Settings.set('fetch_all_data', '0')
+        Settings.set('fetch_all_data_status', '')
 
         # for smart device in future
         schedule.every(1).minutes.do(self.task_every_minute)
