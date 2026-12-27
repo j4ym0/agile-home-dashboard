@@ -13,6 +13,7 @@ function addSpin(e){
     e.disabled = true;
 }
 function removeSpin(e){
+    if(e.dataset.ajaxUpdate === 'true') {return;}
     e.innerText = e.dataset.text; // Restore original text
     e.disabled = false;
 }
