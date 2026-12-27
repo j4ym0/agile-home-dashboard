@@ -242,3 +242,51 @@ document.querySelectorAll('.settings-toggle').forEach(button => {
         e.target.disabled = false; // Re-enable the checkbox
     });
 });
+document.addEventListener('DOMContentLoaded', async function() {
+    // check if status bar is avalable
+    if (document.getElementById('settings_status_bar')){
+        createActiveTimerEvent(async () => {await update_current_consumption()}, 10000);
+    }
+});
+async function update_current_consumption(){
+    e = document.getElementById('settings_status_bar');
+    if (e){
+        const response = await fetch('/api/get/settings_status_bar');
+        if (!response.ok) {
+            showNotification(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+
+        e = document.getElementById('octopus_api_status');
+        if (e && "octopus_api_status" in data){
+            e.className = data.octopus_api_status;
+        }
+        e = document.getElementById('tuya_api_status');
+        if (e && "tuya_api_status" in data){
+            e.className = data.tuya_api_status;
+        }
+        e = document.getElementById('tuya_api_calls');
+        if (e && "tuya_api_calls" in data){
+            e.innerHTML = data.tuya_api_calls;
+        }
+        e = document.getElementById('data_butler_status');
+        if (e && "data_butler_status" in data){
+            e.className = data.data_butler_status;
+        }
+        e = document.getElementById('data_butler_job');
+        if (e && "data_butler_job" in data){
+            e.innerHTML = data.data_butler_job;
+        }
+        e = document.getElementById('settings_octopus_fetch_all_usage');
+        if (e && "fetch_all_data" in data){
+            e.disabled = String(data.fetch_all_data) !== '0';
+            if (e.disabled){
+                e.innerHTML = 'Fetching data...';
+            }else{
+                e.innerHTML = 'Fetch All Usage Data';
+            }
+        }
+        createActiveTimerEvent(async () => {await update_current_consumption()}, 30000);
+    }
+}

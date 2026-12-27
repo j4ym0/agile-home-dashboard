@@ -237,6 +237,7 @@ button {
     cursor: pointer;
     transition: all 0.3s;
     letter-spacing: 0.5px;
+    margin-top: 5px;
 }   
 button:hover {
     background: #6c55ff;
@@ -245,6 +246,7 @@ button[disabled] {
     background: #180048;
     border: 1px solid #5840ff;
     color: #aaa;
+    cursor: default;
 }
 
 .toggle-container {

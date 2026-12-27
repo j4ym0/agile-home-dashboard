@@ -27,6 +27,7 @@ $template->assign('electricity_meter_serial', $settings->get('electricity_meter_
 $template->assign('electricity_product_code', $settings->get('electricity_product_code', ''));
 $template->assign('electricity_tariff_code', $settings->get('electricity_tariff_code', ''));
 $template->assign('octopus_configured', $settings->get('octopus_configured', false) ? 'active' : '');
+$template->assign('settings_octopus_fetch_all_usage', $settings->get('fetch_all_data', '0'));
 
 $template->assign('tuya_access_id', maskString($settings->get('tuya_access_id', '')));
 $template->assign('tuya_secret', maskString($settings->get('tuya_secret', '')));
@@ -40,3 +41,4 @@ $template->assign('save_standard_tariff_data', $settings->get('save_standard_tar
 $template->assign('home_mini_live_data', $settings->get('home_mini_live_data', false) ? 'checked' : '');
 $template->assign('data_butler_enabled', $settings->get('data_butler_enabled', false) ? 'checked' : '');
 $template->assign('data_butler_status', $settings->get('data_butler_enabled', false) ? 'active' : '');
+$template->assign('data_butler_job', 'Checking....');

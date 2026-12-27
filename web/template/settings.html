@@ -2,7 +2,7 @@
     <div><h1>Settings</h1></div>
 </header>
 
-<section class="status-bar">
+<section class="status-bar" id="settings_status_bar">
     <div class="status-title"><strong>System Status</strong></div>
     <div class="status-item">
         <status class="<?= $octopus_configured ?>" id="octopus_api_status" data-update="class"></status>
@@ -14,7 +14,7 @@
     </div>
     <div class="status-item">
         <status class="<?= $data_butler_status ?>" id="data_butler_status" data-update="class"></status>
-        <div><strong>Data Butler</strong></div>
+        <div><strong>Data Butler</strong><small><span id="data_butler_job"><?= $data_butler_status ? $data_butler_job : '' ?></span></small></div>
     </div>
 </section>
 
@@ -49,6 +49,7 @@
             <label for="electricity_tariff_code" class="input_label">Electricity Tariff Code</label>
             <input type="text" name="electricity_tariff_code" id="electricity_tariff_code" value="<?= $electricity_tariff_code ?>" placeholder="-" disabled>
             <button class="update-btn" id="settings_octopus_account_info" type="submit" data-endpoint="/api/get">Update</button>
+            <button class="update-btn" id="settings_octopus_fetch_all_usage" type="submit" data-ajax-update="true" data-endpoint="/api/get"<?= $settings_octopus_fetch_all_usage == '0' ? '' : ' disabled' ?>><?= $settings_octopus_fetch_all_usage == '0' ? 'Fetch All Usage Data' : 'Fetching data...' ?></button>
         </main>
     </section>
     <section class="card genral-card">

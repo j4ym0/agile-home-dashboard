@@ -32,6 +32,34 @@ die();
 
 ####################################################
 
+function settings_octopus_fetch_all_usage(){
+    global $settings, $db;
+    $ret = ['error' => false,
+            'message' => ''];
+
+    try{
+        // Check octopus api is working
+        $octopus = new Octopus($db, $settings);
+        $octopusTariff = $octopus->getCurrentTariffFromAccount();
+
+        $settings->set('fetch_all_data','-1');
+        $settings->set('fetch_all_data_status', '');
+        $ret['message'] = 'Fetching all usage data.<br>This will take a while.';
+        $ret['actions'][] = ['element_id' => 'settings_octopus_fetch_all_usage',
+                            'update' => 'innerhtml',
+                            'value' => 'Fetching data...'];
+        $ret['actions'][] = ['element_id' => 'settings_octopus_fetch_all_usage',
+                            'update' => 'disabled',
+                            'value' => 'true'];
+    }catch (Exception $e){
+        $settings->set('fetch_all_data','0');
+        $settings->set('fetch_all_data_status', '');
+        $ret['error'] = true;
+        $ret['message'] = 'Unable to fetch data from octopus.<br>Check you account details';
+    }
+
+    return $ret;
+}
 function settings_octopus_account_info(){
     global $settings, $db;
     $ret = [];
@@ -231,6 +259,27 @@ function tuya_device_list(){
         $device_list = sortByColumn($tuya->getDeviceList(), 'name', 'asc', SORT_STRING);
         $device_list = sortByColumn($device_list, 'online', 'desc', SORT_BOOL);
         $ret['devices'] = $device_list;
+    }catch (Exception $e){
+        $ret['error'] = true;
+        $ret['message'] = $e->getMessage();
+    }
+    return $ret;
+}
+function settings_status_bar(){
+    global $settings, $db;
+    $ret = ['error' => false,
+            'message' => ''];
+
+    try{
+        $ret['octopus_api_status'] = $settings->get('octopus_configured', false) ? 'active' : '';
+        $ret['tuya_api_status'] = $settings->get('tuya_configured', false) ? 'active' : '';
+        $ret['smartlife_menu'] = $settings->get('tuya_configured', false) ? '' : 'hidden';
+        $ret['tuya_api_calls'] = $settings->get('tuya_api_calls_' . date('ym'), '0');
+        $ret['data_butler_status'] = $settings->get('data_butler_enabled', false) ? 'active' : '';
+        $status = (string)$settings->get('fetch_all_data_status', '');
+        $status = $status === '' ? 'Starting' : $status;
+        $ret['data_butler_job'] = $settings->get('fetch_all_data', '0') == '0' ? '' : 'Fetching all usage data (' . $status . ')';
+        $ret['fetch_all_data'] = $settings->get('fetch_all_data', '0');
     }catch (Exception $e){
         $ret['error'] = true;
         $ret['message'] = $e->getMessage();
