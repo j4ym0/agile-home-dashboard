@@ -118,8 +118,39 @@ async function updateElements(endpoint){
                             element.innerHTML = value;
                     }
             }
-        });        
-    } catch (error) {
+        });   
+        // new way to update
+        if (Array.isArray(result.actions)) {
+            for (const action of result.actions) {
+                const element = document.getElementById(action.element_id);
+                if (!element) {
+                    console.warn('Element not found:', action.element_id);
+                    continue;
+                }
+                switch (action.update) {
+                    case "value":
+                        element.value = action.value;
+                        break;
+                    case "innerhtml":
+                        element.innerHTML = action.value;
+                        break;
+                    case "class":
+                        element.className = action.value;
+                        break;
+                    case "disabled":
+                        element.disabled = (action.value === true || action.value === "true" ||
+                                            action.value === 1 || action.value === "1");
+                        break;
+                    default:
+                        if (element.tagName === "INPUT") {
+                            element.value = action.value;
+                        } else {
+                            element.innerHTML = action.value;
+                        }
+                }
+            }
+        }
+        showNotification(result.message || 'Updated');    } catch (error) {
         showNotification(`Error: ${error.message}`);
         console.error('Update error:', error);
     }
@@ -172,7 +203,6 @@ document.querySelectorAll('.update-btn').forEach(button => {
 
         const endpoint = `${e.target.dataset.endpoint}/${e.target.id}`; // Get endpoint from data attribute
         await updateElements(endpoint);
-        showNotification(`Updated`);
         removeSpin(e.target);
     });
 });
