@@ -371,8 +371,13 @@ class Octopus:
         
         # skip if not requested
         if str(Settings.get('fetch_all_data', -1)) != "-1":
-            print(Settings.get('fetch_all_data'), flush=True)
             logging.debug(f"Skipping Fetch All Data")
+            return
+
+        if Settings.save_tariff_data or save_standard_tariff_data or Settings.save_consumption_data:
+            logging.info(f"Skipping Fetch All Data - Save data to database not enabled")
+            Settings.set('fetch_all_data', '0')
+            Settings.set('fetch_all_data_status', '')
             return
 
         logging.info(f"Fetching All Data from Octopus")
