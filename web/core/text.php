@@ -1,7 +1,7 @@
 <?php
 
 $APP_NAME = 'Agile Home Dashboard';
-$APP_VERSION = '0.4.0';
+$APP_VERSION = '0.3.0';
 
 
 ?>
