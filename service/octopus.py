@@ -392,9 +392,12 @@ class Octopus:
             
             logging.debug(f"Fetching data between {intervalStart} and {intervalEnd}")
 
-            consumption_data = self.getConsumptionData(meter_MPAN, meter_serial, intervalStart, intervalEnd)
-            tariff_data = self.getTariffData(Settings.electricity_product_code, Settings.electricity_tariff_code, intervalStart, intervalEnd)
-            standard_data = self.getStandardTariff(Settings.electricity_tariff_code, intervalStart)
+            if Settings.save_consumption_data:
+                consumption_data = self.getConsumptionData(meter_MPAN, meter_serial, intervalStart, intervalEnd)
+            if Settings.save_tariff_data:
+                tariff_data = self.getTariffData(Settings.electricity_product_code, Settings.electricity_tariff_code, intervalStart, intervalEnd)
+            if Settings.save_standard_tariff_data:
+                standard_data = self.getStandardTariff(Settings.electricity_tariff_code, intervalStart)
 
             if len(consumption_data['electricity']) == 0:
                 break
