@@ -100,7 +100,7 @@ class ScheduledService:
                     logger.debug(f"background gathering not enabled")
                 else:
 
-                    if Settings.save_tariff_data or save_standard_tariff_data or Settings.save_consumption_data:
+                    if Settings.save_tariff_data or Settings.save_standard_tariff_data or Settings.save_consumption_data:
                         logger.info(f"Init Cotopus")
                         octopus = Octopus(_db)
                     else:
