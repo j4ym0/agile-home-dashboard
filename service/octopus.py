@@ -374,7 +374,7 @@ class Octopus:
             logging.debug(f"Skipping Fetch All Data")
             return
 
-        if not Settings.save_tariff_data or not save_standard_tariff_data or not Settings.save_consumption_data:
+        if not Settings.save_tariff_data or not Settings.save_standard_tariff_data or not Settings.save_consumption_data:
             logging.info(f"Skipping Fetch All Data - Save data to database not enabled")
             Settings.set('fetch_all_data', '0')
             Settings.set('fetch_all_data_status', '')
